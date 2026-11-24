@@ -9,9 +9,28 @@ runs:
   # (configs/mods_vlm_subset.txt: 12 sequence, 1161 khung). Cần Add Input: dataset private chứa tập con MODS
   # (mods.json + sequences/<seq>/frames/*L.jpg) và Kaggle Model "PaliGemma 2" (transformers, paligemma2-3b-mix-448).
   # Chấm trên laptop: tools/boxes_to_mods.py → tools/eval_mods.py --sequences $(cat configs/mods_vlm_subset.txt).
-  - name: vlm_owlv2              # ViT của Google + văn bản (open-vocabulary detector)
+  # Demo VLM trên dữ liệu ngoài (01/12): dataset private "vlm-demo-images" (319 ảnh: 138 ROSEBUD, 120 Tampere-WaterSeg,
+  # 61 LaRS test sông/hồ; tên file có tiền tố rosebud_/tampere_/larstest_). Cần Add Input dataset đó + Kaggle Model
+  # PaliGemma 2. Chỉ để làm video so sánh (tools/make_compare_video.py --images-dir), không chấm điểm.
+  - name: vlm_qwen25vl_demo
+    kind: vlm
+    model: qwen25vl
+    data: images
+    images_glob: "**/vlm-demo-images"
+  - name: vlm_paligemma2_demo
+    kind: vlm
+    model: paligemma2
+    model_glob: "**/paligemma2-3b-mix-448/*"
+    data: images
+    images_glob: "**/vlm-demo-images"
+  - name: vlm_owlv2_demo
     kind: vlm
     model: owlv2
+    data: images
+    images_glob: "**/vlm-demo-images"
+  # V14 (24/11): vlm_qwen25vl_lars (max_pixels) — Qwen trên LaRS val.
+  # V13 (24/11): vlm_owlv2_lars, vlm_paligemma2_lars xong; vlm_qwen25vl_lars hết bộ nhớ GPU (ảnh LaRS lớn).
+  # V12 (19/11): chạy lại riêng vlm_owlv2 (MODS) sau khi sửa hàm hậu xử lý.
   # V11 (19/11): vlm_qwen25vl, vlm_paligemma2 xong; vlm_owlv2 lỗi hàm hậu xử lý → chạy lại riêng OWLv2.
   # - name: vlm_qwen25vl / model: qwen25vl;  - name: vlm_paligemma2 / model: paligemma2,
   #   model_glob: "**/paligemma2-3b-mix-448/*"
