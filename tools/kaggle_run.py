@@ -96,6 +96,14 @@ def find_model_dir(input_root, pattern):
     return None
 
 
+def find_image_dir(input_root, pattern):
+    """Thư mục đầu tiên khớp mẫu glob dưới input_root có chứa ảnh .jpg/.png; None nếu không có."""
+    for d in sorted(Path(input_root).glob(pattern)):
+        if d.is_dir() and any(p.suffix.lower() in (".jpg", ".jpeg", ".png") for p in d.iterdir()):
+            return str(d)
+    return None
+
+
 def find_previous(input_root, name):
     """Thư mục runs/<name> có last.pt trong output của version trước (đã Add Input)."""
     return next((p.parent for p in Path(input_root).rglob(f"runs/{name}/last.pt")), None)
@@ -239,7 +247,12 @@ class Runner:
     def run_vlm(self, spec, slot, out, info):
         """Mô hình thị giác–ngôn ngữ phát hiện vật cản trên tập con MODS (tools/vlm_detect.py) → boxes.json."""
         name = spec["name"]
-        if spec.get("data", "mods") == "lars":  # LaRS val (sông/hồ/biển), từ dataset LaRS đã có
+        if spec.get("data", "mods") == "images":  # thư mục ảnh bất kỳ (vd. dataset vlm-demo-images)
+            imgs = find_image_dir(self.args.input_root, spec["images_glob"])
+            if imgs is None:
+                raise FileNotFoundError(f"không thấy thư mục ảnh khớp {spec['images_glob']} dưới {self.args.input_root}")
+            src = ["--images", imgs]
+        elif spec.get("data", "mods") == "lars":  # LaRS val (sông/hồ/biển), từ dataset LaRS đã có
             if self.lars is None:
                 raise FileNotFoundError(f"run vlm data=lars cần LaRS dưới {self.args.input_root}")
             src = ["--images", str(Path(self.lars) / "val" / "images")]
