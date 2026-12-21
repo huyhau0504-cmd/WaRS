@@ -1,7 +1,7 @@
 """Hình D: đồ thị hội tụ của eWaSR (E1) và eWaSR-Lite (E7, ours) khi huấn luyện trên MaSTr1325. Không chạy lại gì.
 
   (a) focal loss theo epoch: huấn luyện (nét liền) và kiểm định (nét đứt)
-  (b) mIoU kiểm định theo epoch, chấm tròn ở epoch có mIoU tốt nhất (epoch lưu best.pth)
+  (b) mIoU kiểm định theo epoch, chấm tròn và số (2 chữ số thập phân) ở epoch có mIoU tốt nhất
 
     python tools/make_convergence_figure.py                       # tự tìm runs/<run>/metrics.csv
     python tools/make_convergence_figure.py --e1 <metrics.csv> --e7 <metrics.csv>
@@ -172,17 +172,20 @@ def main():
         if ys:
             i = max(range(len(ys)), key=ys.__getitem__)
             ax2.plot(xs[i], ys[i], "o", ms=5, color=color, mec="white", mew=0.8, zorder=4)
-            # hai chấm tốt nhất thường gần nhau (cuối huấn luyện) → E1 ghi bên trái, E7 bên phải; 2 chữ số thập phân
-            # vì các giá trị chỉ cách nhau vài phần trăm điểm
-            left = key == "e1"
-            ax2.annotate(f"{ys[i]:.2f}", (xs[i], ys[i]), xytext=(-4 if left else 4, 5), textcoords="offset points",
-                         ha="right" if left else "left", va="bottom", fontsize=7.5, color=color)
+            left = key == MODELS[0][0]  # hai nhãn tách sang hai phía để không đè nhau khi hai điểm gần nhau
+            ax2.annotate(f"{ys[i]:.2f}", (xs[i], ys[i]), xytext=(-4 if left else 4, 6), textcoords="offset points",
+                         ha="right" if left else "left", va="bottom", fontsize=7.5, color=INK,
+                         annotation_clip=False)
     for ax in (ax1, ax2):
         style(ax)
         ax.set_xlabel("Epoch")
         ax.set_xlim(left=0)
-    if a.log_loss:
+    if a.log_loss:  # vạch chia 0.002, 0.005, 0.01, ... ghi số thập phân, không ghi vạch phụ
+        from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
         ax1.set_yscale("log")
+        ax1.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+        ax1.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax1.yaxis.set_minor_formatter(NullFormatter())
     ax1.set_ylabel("Focal loss")
     ax2.set_ylabel("Validation mIoU (%)")
     ax1.set_title("(a)", loc="left", fontsize=8.5, color=INK)
