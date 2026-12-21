@@ -26,6 +26,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from wars.postprocess import MODS_COLORS, VIS_COLORS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
+TEXT = {"vi": {"spf": "s/anh", "first": "dang xu ly anh dau...", "mask_ago": "ket qua cua {:.1f} s truoc",
+               "box_ago": "khung bao cua {:.1f} s truoc"},
+        "en": {"spf": "s/frame", "first": "processing first frame...", "mask_ago": "result from {:.1f} s ago",
+               "box_ago": "boxes from {:.1f} s ago"}}
 BOX_COLORS = [(52, 104, 235), (122, 175, 27), (214, 120, 42)]  # BGR: cam, xanh ngọc, xanh dương
 
 
@@ -94,6 +98,9 @@ def main():
                     help="giây giữa hai khung trái liên tiếp của MODS (khung có nhãn cách nhau 10 chỉ số; giả định luồng 10 Hz)")
     ap.add_argument("--fps", type=float, default=10.0)
     ap.add_argument("--tile", type=int, nargs=2, default=[640, 480], help="W H mỗi ô")
+    ap.add_argument("--lang", choices=["vi", "en"], default="vi", help="ngôn ngữ chữ trên video (en cho hình bài báo)")
+    ap.add_argument("--frame-png", help="chỉ ghi khung thứ --frame-index ra PNG (hình bài báo) thay vì video")
+    ap.add_argument("--frame-index", type=int, default=0)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -121,6 +128,7 @@ def main():
         models.append({"name": name, "frames": res["frames"], "thr": float(thr or 0), "sec": med,
                        "color": BOX_COLORS[k % len(BOX_COLORS)], "device": res["meta"].get("device", "")})
 
+    tr = TEXT[args.lang]
     W, H = args.tile
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -145,29 +153,34 @@ def main():
         tiles = []
         # ô 1: eWaSR-Lite
         j = src[0]
-        sub = args.ewasr_sub or f"Pi 5 + Hailo-8L INT8 · {args.ewasr_ms / 1000:.3f} s/anh"
+        sub = args.ewasr_sub or f"Pi 5 + Hailo-8L INT8 · {args.ewasr_ms / 1000:.3f} {tr['spf']}"
         if j is None:
-            tile = banner(img, args.ewasr_name, sub, "dang xu ly anh dau...")
+            tile = banner(img, args.ewasr_name, sub, tr["first"])
         else:
             m = read_mods_mask(mask_path(frames[j]))
             tile = banner(overlay(img, m) if m is not None else img, args.ewasr_name, sub,
-                          f"ket qua cua {(i - j) * args.frame_dt:.1f} s truoc" if i - j > 0 else None)
+                          tr["mask_ago"].format((i - j) * args.frame_dt) if i - j > 0 else None)
         tiles.append(tile)
         for k, m in enumerate(models):
             j = src[k + 1]
-            sub = f"{m['device'].replace('Tesla ', '')} · {m['sec']:.2f} s/anh"
+            sub = f"{m['device'].replace('Tesla ', '')} · {m['sec']:.2f} {tr['spf']}"
             if j is None:
-                tiles.append(banner(img, m["name"], sub, "dang xu ly anh dau..."))
+                tiles.append(banner(img, m["name"], sub, tr["first"]))
                 continue
             boxes = m["frames"].get(key(frames[j]), [])
             boxes = [[b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy, *b[4:]] for b in boxes]
             drawn, _ = draw_boxes(img, boxes, m["color"], m["thr"])
             tiles.append(banner(drawn, m["name"], sub,
-                                f"khung bao cua {(i - j) * args.frame_dt:.1f} s truoc" if i - j > 0 else None))
+                                tr["box_ago"].format((i - j) * args.frame_dt) if i - j > 0 else None))
         while len(tiles) < 4:
             tiles.append(np.zeros_like(img))
         tiles = [cv2.resize(x, (W, H), interpolation=cv2.INTER_AREA) for x in tiles[:4]]
         grid = np.vstack([np.hstack(tiles[:2]), np.hstack(tiles[2:])])
+        if args.frame_png:
+            if i == args.frame_index:
+                cv2.imwrite(args.frame_png, grid)
+                break
+            continue
         for _ in range(args.hold if args.images_dir else 1):
             vw.write(grid)
     vw.release()
