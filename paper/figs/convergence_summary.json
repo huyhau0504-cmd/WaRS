@@ -1,0 +1,116 @@
+{
+ "e1_ewasr": {
+  "files": [
+   "/home/hau/Downloads/results_V6_logs/runs/e1_ewasr/metrics.csv"
+  ],
+  "epochs": 100,
+  "best_miou_pct": 99.17,
+  "best_miou_epoch": 91,
+  "min_val_loss": 0.00138,
+  "min_val_loss_epoch": 91,
+  "last_val_loss": 0.0014,
+  "last_miou_pct": 99.14,
+  "last_train_focal": 0.00188,
+  "train_hours": 1.24,
+  "iou_obstacle_water_sky_at_best": [
+   97.97,
+   99.75,
+   99.8
+  ]
+ },
+ "e1_ewasr_s1": {
+  "files": [
+   "/home/hau/WaRS/runs/e1_ewasr_s1/metrics.csv"
+  ],
+  "epochs": 100,
+  "best_miou_pct": 99.1,
+  "best_miou_epoch": 94,
+  "min_val_loss": 0.00149,
+  "min_val_loss_epoch": 94,
+  "last_val_loss": 0.00152,
+  "last_miou_pct": 99.08,
+  "last_train_focal": 0.00214,
+  "train_hours": 1.26,
+  "iou_obstacle_water_sky_at_best": [
+   97.81,
+   99.7,
+   99.8
+  ]
+ },
+ "e1_ewasr_s2": {
+  "files": [
+   "/home/hau/Downloads/results/runs/e1_ewasr_s2/metrics.csv"
+  ],
+  "epochs": 100,
+  "best_miou_pct": 99.13,
+  "best_miou_epoch": 62,
+  "min_val_loss": 0.00144,
+  "min_val_loss_epoch": 62,
+  "last_val_loss": 0.00152,
+  "last_miou_pct": 99.1,
+  "last_train_focal": 0.00215,
+  "train_hours": 1.25,
+  "iou_obstacle_water_sky_at_best": [
+   97.87,
+   99.73,
+   99.8
+  ]
+ },
+ "e7_ewasr_h_lite": {
+  "files": [
+   "/home/hau/Downloads/results_V7_logs/runs/e7_ewasr_h_lite/metrics.csv"
+  ],
+  "epochs": 100,
+  "best_miou_pct": 99.2,
+  "best_miou_epoch": 92,
+  "min_val_loss": 0.00139,
+  "min_val_loss_epoch": 76,
+  "last_val_loss": 0.00145,
+  "last_miou_pct": 99.17,
+  "last_train_focal": 0.00218,
+  "train_hours": 1.17,
+  "iou_obstacle_water_sky_at_best": [
+   98.02,
+   99.74,
+   99.82
+  ]
+ },
+ "e7_ewasr_h_lite_s1": {
+  "files": [
+   "/home/hau/Downloads/results/runs/e7_ewasr_h_lite_s1/metrics.csv"
+  ],
+  "epochs": 100,
+  "best_miou_pct": 99.13,
+  "best_miou_epoch": 93,
+  "min_val_loss": 0.00153,
+  "min_val_loss_epoch": 93,
+  "last_val_loss": 0.0016,
+  "last_miou_pct": 99.08,
+  "last_train_focal": 0.00218,
+  "train_hours": 1.04,
+  "iou_obstacle_water_sky_at_best": [
+   97.87,
+   99.74,
+   99.79
+  ]
+ },
+ "e7_ewasr_h_lite_s2": {
+  "files": [
+   "/home/hau/Downloads/results/runs/e7_ewasr_h_lite_s2/metrics.csv"
+  ],
+  "epochs": 100,
+  "best_miou_pct": 99.12,
+  "best_miou_epoch": 90,
+  "min_val_loss": 0.00145,
+  "min_val_loss_epoch": 90,
+  "last_val_loss": 0.00149,
+  "last_miou_pct": 99.1,
+  "last_train_focal": 0.00244,
+  "train_hours": 1.04,
+  "iou_obstacle_water_sky_at_best": [
+   97.83,
+   99.73,
+   99.8
+  ]
+ }
+}
