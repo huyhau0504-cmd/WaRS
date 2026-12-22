@@ -9,15 +9,25 @@ runs:
   # (configs/mods_vlm_subset.txt: 12 sequence, 1161 khung). Cần Add Input: dataset private chứa tập con MODS
   # (mods.json + sequences/<seq>/frames/*L.jpg) và Kaggle Model "PaliGemma 2" (transformers, paligemma2-3b-mix-448).
   # Chấm trên laptop: tools/boxes_to_mods.py → tools/eval_mods.py --sequences $(cat configs/mods_vlm_subset.txt).
-  # VLM sinh mask (23/12): Qwen3-VL-8B, QLoRA 4-bit ở 2 lớp cuối của mô hình ngôn ngữ, huấn luyện trên MaSTr1325 rồi
-  # sinh lưới nhãn 24×32 (0 vật cản / 1 nước / 2 trời) cho tập con MODS → mask chấm bằng toolkit MODS như eWaSR-Lite.
-  # Cần Add Input: mastr1325 + mods-vlm-subset; Internet On (tải Qwen/Qwen3-VL-8B-Instruct ~17 GB).
-  - name: vlmseg_qwen3vl8b
-    kind: vlmseg
-    train_hours: 4.5
-    predict_hours: 5.5
-    train_args: ["--epochs", "3", "--lora-layers", "2"]
-  # V15 (01/12): vlm_*_demo (OWLv2, PaliGemma 2, Qwen2.5-VL) trên 319 ảnh dataset vlm-demo-images — xong.
+  # Demo VLM trên dữ liệu ngoài (01/12): dataset private "vlm-demo-images" (319 ảnh: 138 ROSEBUD, 120 Tampere-WaterSeg,
+  # 61 LaRS test sông/hồ; tên file có tiền tố rosebud_/tampere_/larstest_). Cần Add Input dataset đó + Kaggle Model
+  # PaliGemma 2. Chỉ để làm video so sánh (tools/make_compare_video.py --images-dir), không chấm điểm.
+  - name: vlm_qwen25vl_demo
+    kind: vlm
+    model: qwen25vl
+    data: images
+    images_glob: "**/vlm-demo-images"
+  - name: vlm_paligemma2_demo
+    kind: vlm
+    model: paligemma2
+    model_glob: "**/paligemma2-3b-mix-448/*"
+    data: images
+    images_glob: "**/vlm-demo-images"
+  - name: vlm_owlv2_demo
+    kind: vlm
+    model: owlv2
+    data: images
+    images_glob: "**/vlm-demo-images"
   # V14 (24/11): vlm_qwen25vl_lars (max_pixels) — Qwen trên LaRS val.
   # V13 (24/11): vlm_owlv2_lars, vlm_paligemma2_lars xong; vlm_qwen25vl_lars hết bộ nhớ GPU (ảnh LaRS lớn).
   # V12 (19/11): chạy lại riêng vlm_owlv2 (MODS) sau khi sửa hàm hậu xử lý.

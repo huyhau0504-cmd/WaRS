@@ -183,8 +183,6 @@ class Runner:
                 self.run_yolo(spec, slot, out, info)
             elif info["kind"] == "vlm":
                 self.run_vlm(spec, slot, out, info)
-            elif info["kind"] == "vlmseg":
-                self.run_vlmseg(spec, slot, out, info)
             else:
                 raise ValueError(f"kind không hợp lệ: {info['kind']}")
         except Exception as e:  # một run lỗi không được làm dừng các run khác
@@ -278,37 +276,6 @@ class Runner:
         rc = stream(cmd, out / "train.log", name, self.env(slot))
         done = (out / "boxes.json").exists()
         info.update(returncode=rc, has_checkpoint=done, status="done" if rc == 0 and done else "failed")
-
-    def run_vlmseg(self, spec, slot, out, info):
-        """VLM sinh lưới nhãn (tools/vlm_seg.py): QLoRA trên MaSTr1325 rồi dự đoán tập con MODS → mask màu MODS.
-        Có runs/<name>/adapter_best trong output version trước (Add Input) thì bỏ qua huấn luyện."""
-        name = spec["name"]
-        if self.mastr is None or self.mods is None:
-            raise FileNotFoundError("run vlmseg cần MaSTr1325 và tập con MODS dưới " + str(self.args.input_root))
-        with _pip_lock:
-            global _vlm_ready
-            if not _vlm_ready:
-                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=4.57",
-                                "accelerate", "peft", "bitsandbytes"], check=True)
-                _vlm_ready = True
-        env = self.env(slot)
-        prev = next((p.parent for p in Path(self.args.input_root).rglob(f"runs/{name}/adapter_best/adapter_config.json")),
-                    None)
-        if prev is not None and not (out / "adapter_best").exists():
-            shutil.copytree(prev, out / "adapter_best")
-        if not (out / "adapter_best").exists():
-            train_h = min(spec.get("train_hours", 5.0), max(self.remaining_h() - spec.get("predict_hours", 3.0), 0.5))
-            cmd = [sys.executable, "tools/vlm_seg.py", "train", "--mastr-root", self.mastr["mastr_root"], "--out", out,
-                   "--time-limit-h", f"{train_h:.2f}", *[str(a) for a in spec.get("train_args", [])]]
-            rc = stream(cmd, out / "train.log", name, env)
-            if rc != 0 or not (out / "adapter_best").exists():
-                info.update(returncode=rc, has_checkpoint=False, status="failed")
-                return
-        cmd = [sys.executable, "tools/vlm_seg.py", "predict", "--adapter", out / "adapter_best", "--mods-root", self.mods,
-               "--sequences-file", spec.get("sequences_file", "configs/mods_vlm_subset.txt"), "--out", out,
-               *[str(a) for a in spec.get("predict_args", [])]]
-        rc = stream(cmd, out / "predict.log", name, env)
-        info.update(returncode=rc, has_checkpoint=True, status="done" if rc == 0 else "failed")
 
     def run_yolo(self, spec, slot, out, info):
         name = spec["name"]
